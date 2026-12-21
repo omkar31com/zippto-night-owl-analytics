@@ -1,0 +1,19 @@
+{
+    "analysis_start_date": "2026-09-28",
+    "analysis_end_date": "2026-11-23",
+    "delivered_orders_since_launch": 173726,
+    "night_orders_since_launch": 29343,
+    "night_enabled_stores": 16,
+    "calendar_nights_since_launch": 57,
+    "total_store_nights": 912,
+    "zero_order_store_nights": 16,
+    "night_store_overhead_per_store_night": 2300.0,
+    "total_night_store_overhead": 2097600.0,
+    "total_contribution_margin": 13362000.33,
+    "cost_configuration": {
+        "gross_margin_on_goods": 0.22,
+        "packaging_cost_per_order": 7.0,
+        "night_store_cost_per_store_per_night_inr": 2300.0,
+        "notes": "Net revenue = 22% of (GMV - discount) + delivery fee. Night store cost applies to night-enabled stores for every night (00:00-04:00 IST) since launch, spread over that store-night's orders."
+    }
+}
