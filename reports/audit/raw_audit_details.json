@@ -1,0 +1,188 @@
+[
+  {
+    "file": "cost_rider_by_hour.csv",
+    "file_type": "CSV",
+    "row_count": 24,
+    "column_count": 2,
+    "columns": [
+      "hour",
+      "rider_cost_per_order"
+    ],
+    "exact_duplicate_rows": 0,
+    "missing_values": {}
+  },
+  {
+    "file": "cost_sheet.json",
+    "file_type": "JSON",
+    "valid_json": true,
+    "top_level_keys": [
+      "gross_margin_on_goods",
+      "packaging_cost_per_order",
+      "night_store_cost_per_store_per_night_inr",
+      "notes"
+    ],
+    "content": {
+      "gross_margin_on_goods": 0.22,
+      "packaging_cost_per_order": 7.0,
+      "night_store_cost_per_store_per_night_inr": 2300.0,
+      "notes": "Net revenue = 22% of (GMV - discount) + delivery fee. Night store cost applies to night-enabled stores for every night (00:00-04:00 IST) since launch, spread over that store-night's orders."
+    }
+  },
+  {
+    "file": "customers.csv",
+    "file_type": "CSV",
+    "row_count": 42000,
+    "column_count": 3,
+    "columns": [
+      "customer_id",
+      "city",
+      "signup_date"
+    ],
+    "exact_duplicate_rows": 0,
+    "missing_values": {},
+    "city_counts": {
+      "Bengaluru": 14374,
+      "Mumbai": 12641,
+      "Gurugram": 7527,
+      "Hyderabad": 7458
+    }
+  },
+  {
+    "file": "experiment_assignment.csv",
+    "file_type": "CSV",
+    "row_count": 42000,
+    "column_count": 3,
+    "columns": [
+      "customer_id",
+      "experiment_group",
+      "assigned_at"
+    ],
+    "exact_duplicate_rows": 0,
+    "missing_values": {},
+    "experiment_group_counts": {
+      "free_delivery": 21098,
+      "control": 20902
+    }
+  },
+  {
+    "file": "orders.csv",
+    "file_type": "CSV",
+    "row_count": 340249,
+    "column_count": 15,
+    "columns": [
+      "order_id",
+      "customer_id",
+      "store_id",
+      "rider_id",
+      "city",
+      "created_at",
+      "source_system",
+      "status",
+      "gmv",
+      "discount",
+      "delivery_fee",
+      "promo_code",
+      "promised_minutes",
+      "delivered_minutes",
+      "is_test"
+    ],
+    "exact_duplicate_rows": 1133,
+    "missing_values": {
+      "promo_code": 280899,
+      "delivered_minutes": 18921
+    },
+    "repeated_order_id_rows": 7404,
+    "unique_order_ids_repeated": 3702,
+    "status_counts": {
+      "DELIVERED": 321328,
+      "REFUNDED": 10128,
+      "CANCELLED": 8793
+    },
+    "source_system_counts": {
+      "app": 238025,
+      "legacy_pos": 102224
+    },
+    "city_counts": {
+      "Bengaluru": 80300,
+      "Mumbai": 72839,
+      "Gurugram": 42640,
+      "Hyderabad": 42111,
+      "Bombay": 15687,
+      "mumbai": 15577,
+      "bengaluru ": 11624,
+      "Bangalore": 11578,
+      "BLR": 11501,
+      "Gurgaon": 9228,
+      "gurugram": 9088,
+      "hyderabad ": 9041,
+      "Hyd": 9035
+    },
+    "is_test_counts": {
+      "False": 339332,
+      "True": 917
+    },
+    "created_at_utc_suffix_rows": 102224,
+    "created_at_sample": [
+      "2026-08-24T13:17:47Z",
+      "2026-11-10 18:02:19",
+      "2026-09-22 07:25:16",
+      "2026-08-04 12:01:43",
+      "2026-08-09 14:55:58"
+    ]
+  },
+  {
+    "file": "questions.md",
+    "file_type": "Markdown",
+    "character_count": 1811,
+    "line_count": 22,
+    "preview": "# Zippto Night Owl: the 12 business questions\n\nDefinitions used in every question:\n- **Night** = orders placed between 00:00 and 04:00 **IST**. Everything else is **day**.\n- **Since launch** = orders placed on or after **28 September 2026, 00:00 IST** (night delivery launched in week 9).\n- Answer on **cleaned** data: delivered orders only, duplicates, test orders and city spellings fixed, timestamps in IST. Refunds are separate negative rows linked by `order_id`.\n- Costs come from `cost_sheet.json` and `cost_rider_by_hour.csv`.\n\nPut each answer, with the query that produced it, in your answer table.\n\n1. How many **delivered orders** are there after cleaning (all 16 weeks)?\n2. What is the **net GMV** (GMV minus refunds) by city since launch? Rank the cities.\n3. What **share of orders** since launch are night orders (%)?\n4. What is the **average order value** (GMV) of night orders and of day orders since launch?\n5. What is the **on-time %** (delivered within the promised minutes) for nig"
+  },
+  {
+    "file": "README.md",
+    "file_type": "Markdown",
+    "character_count": 810,
+    "line_count": 11,
+    "preview": "# Zippto Night Owl dataset (v1.1)\n\nIndia AI Open, Round 2, Data Analyst (Build).\n\n- `orders.csv`: about 340,000 raw order rows over 16 weeks (from 3 August 2026), with promo codes, delivery fees, promised and delivered minutes, refunds (negative rows, status REFUNDED) and real-world mess: duplicates, city spellings, UTC and IST timestamps mixed (`source_system`), test orders.\n- `customers.csv`, `stores.csv`, `riders.csv`: dimensions.\n- `experiment_assignment.csv`: each customer's group (`free_delivery` or `control`) for the night free-delivery experiment.\n- `cost_sheet.json`, `cost_rider_by_hour.csv`: margin, packaging, night store and rider costs.\n- `questions.md`: the 12 business questions and the definitions to use.\n\nv1.1 adds `questions.md` and this README. The data files are unchanged from v1.\n"
+  },
+  {
+    "file": "riders.csv",
+    "file_type": "CSV",
+    "row_count": 240,
+    "column_count": 2,
+    "columns": [
+      "rider_id",
+      "city"
+    ],
+    "exact_duplicate_rows": 0,
+    "missing_values": {},
+    "city_counts": {
+      "Bengaluru": 60,
+      "Mumbai": 60,
+      "Gurugram": 60,
+      "Hyderabad": 60
+    }
+  },
+  {
+    "file": "stores.csv",
+    "file_type": "CSV",
+    "row_count": 28,
+    "column_count": 3,
+    "columns": [
+      "store_id",
+      "city",
+      "night_enabled"
+    ],
+    "exact_duplicate_rows": 0,
+    "missing_values": {},
+    "city_counts": {
+      "Bengaluru": 7,
+      "Mumbai": 7,
+      "Gurugram": 7,
+      "Hyderabad": 7
+    },
+    "night_enabled_counts": {
+      "True": 16,
+      "False": 12
+    }
+  }
+]

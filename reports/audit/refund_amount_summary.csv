@@ -1,0 +1,9 @@
+metric,value
+refund_rows,10086.0
+negative_gmv_rows,10086.0
+zero_gmv_rows,0.0
+positive_gmv_rows,0.0
+total_refund_gmv_signed,-3399985.0
+total_refunded_gmv_absolute,3399985.0
+refund_rows_with_negative_discount,0.0
+refund_rows_with_negative_delivery_fee,0.0

@@ -1,0 +1,22 @@
+{
+    "raw_order_rows": 340249,
+    "exact_duplicate_rows_removed": 1133,
+    "logical_duplicate_rows_removed": 2569,
+    "unique_logical_orders": 336547,
+    "test_orders_excluded": 900,
+    "clean_non_test_orders": 335647,
+    "delivered_orders": 316981,
+    "unique_refund_events": 10005,
+    "cancelled_orders": 8661,
+    "refunds_linked": 10005,
+    "unmatched_refunds": 0,
+    "raw_utc_timestamp_rows": 102224,
+    "invalid_timestamps": 0,
+    "launch_date_ist": "2026-09-28 00:00:00",
+    "cost_sheet": {
+        "gross_margin_on_goods": 0.22,
+        "packaging_cost_per_order": 7.0,
+        "night_store_cost_per_store_per_night_inr": 2300.0,
+        "notes": "Net revenue = 22% of (GMV - discount) + delivery fee. Night store cost applies to night-enabled stores for every night (00:00-04:00 IST) since launch, spread over that store-night's orders."
+    }
+}

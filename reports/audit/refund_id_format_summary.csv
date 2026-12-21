@@ -1,0 +1,7 @@
+metric,value
+Refund rows with -R suffix,10086
+Refund rows without -R suffix,0
+Refund rows matching delivered ID exactly,0
+Refund rows whose candidate parent matches delivered ID,10086
+Unique refund IDs,10005
+Unique candidate parent IDs,10005

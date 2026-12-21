@@ -1,0 +1,7 @@
+file,rows,columns,exact_duplicate_rows,repeated_order_id_rows,columns_list
+cost_rider_by_hour.csv,24,2,0,,"hour, rider_cost_per_order"
+customers.csv,42000,3,0,,"customer_id, city, signup_date"
+experiment_assignment.csv,42000,3,0,,"customer_id, experiment_group, assigned_at"
+orders.csv,340249,15,1133,7404,"order_id, customer_id, store_id, rider_id, city, created_at, source_system, status, gmv, discount, delivery_fee, promo_code, promised_minutes, delivered_minutes, is_test"
+riders.csv,240,2,0,,"rider_id, city"
+stores.csv,28,3,0,,"store_id, city, night_enabled"

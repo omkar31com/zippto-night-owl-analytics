@@ -1,0 +1,26 @@
+source_table,raw_city,standardized_city,row_count
+orders,BLR,Bengaluru,11501
+orders,Bangalore,Bengaluru,11578
+orders,Bengaluru,Bengaluru,80300
+orders,Bombay,Mumbai,15687
+orders,Gurgaon,Gurugram,9228
+orders,Gurugram,Gurugram,42640
+orders,Hyd,Hyderabad,9035
+orders,Hyderabad,Hyderabad,42111
+orders,Mumbai,Mumbai,72839
+orders,bengaluru ,Bengaluru,11624
+orders,gurugram,Gurugram,9088
+orders,hyderabad ,Hyderabad,9041
+orders,mumbai,Mumbai,15577
+customers,Bengaluru,Bengaluru,14374
+customers,Gurugram,Gurugram,7527
+customers,Hyderabad,Hyderabad,7458
+customers,Mumbai,Mumbai,12641
+stores,Bengaluru,Bengaluru,7
+stores,Gurugram,Gurugram,7
+stores,Hyderabad,Hyderabad,7
+stores,Mumbai,Mumbai,7
+riders,Bengaluru,Bengaluru,60
+riders,Gurugram,Gurugram,60
+riders,Hyderabad,Hyderabad,60
+riders,Mumbai,Mumbai,60

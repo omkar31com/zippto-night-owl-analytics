@@ -1,0 +1,9 @@
+metric,value
+repeated_order_id_count,2569
+repeated_order_rows,5138
+repeated_ids_with_multiple_source_systems,1547
+repeated_ids_with_city_variations,1794
+repeated_ids_with_matching_normalized_timestamps,2569
+repeated_ids_with_different_normalized_timestamps,0
+repeated_ids_with_two_rows,2569
+repeated_ids_with_more_than_two_rows,0

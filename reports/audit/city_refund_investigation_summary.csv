@@ -1,0 +1,11 @@
+metric,value
+raw_order_rows,340249.0
+refund_rows_after_exact_dedup,10086.0
+delivered_rows_after_exact_dedup,320275.0
+unique_refund_order_ids,10005.0
+refund_rows_with_R_suffix,10086.0
+refund_rows_matching_delivered_id_exactly,0.0
+refund_rows_with_candidate_parent_match,10086.0
+refund_rows_without_candidate_parent_match,0.0
+refund_rows_with_negative_gmv,10086.0
+total_refunded_gmv_absolute,3399985.0

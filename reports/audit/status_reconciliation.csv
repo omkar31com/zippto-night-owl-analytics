@@ -1,0 +1,13 @@
+stage,status,row_count,unique_order_ids
+raw,CANCELLED,8793,8691
+raw,DELIVERED,321328,317851
+raw,REFUNDED,10128,10005
+after_exact_dedup,CANCELLED,8755,8691
+after_exact_dedup,DELIVERED,320275,317851
+after_exact_dedup,REFUNDED,10086,10005
+after_logical_dedup,CANCELLED,8691,8691
+after_logical_dedup,DELIVERED,317851,317851
+after_logical_dedup,REFUNDED,10005,10005
+after_test_exclusion,CANCELLED,8661,8661
+after_test_exclusion,DELIVERED,316981,316981
+after_test_exclusion,REFUNDED,10005,10005

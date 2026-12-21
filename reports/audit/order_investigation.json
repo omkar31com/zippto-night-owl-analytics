@@ -1,0 +1,63 @@
+{
+  "total_rows": 340249,
+  "unique_order_ids": 336547,
+  "exact_duplicate_rows_keep_false": 1133,
+  "rows_part_of_exact_duplicate_groups": 2266,
+  "rows_with_repeated_order_ids": 7404,
+  "unique_repeated_order_ids": 3702,
+  "repeated_id_groups_with_conflicting_versions": 2569,
+  "repeated_id_groups_with_only_exact_copies": 1133,
+  "status_counts": {
+    "DELIVERED": 321328,
+    "REFUNDED": 10128,
+    "CANCELLED": 8793
+  },
+  "source_system_counts": {
+    "app": 238025,
+    "legacy_pos": 102224
+  },
+  "city_values": {
+    "Bengaluru": 80300,
+    "Mumbai": 72839,
+    "Gurugram": 42640,
+    "Hyderabad": 42111,
+    "Bombay": 15687,
+    "mumbai": 15577,
+    "bengaluru ": 11624,
+    "Bangalore": 11578,
+    "BLR": 11501,
+    "Gurgaon": 9228,
+    "gurugram": 9088,
+    "hyderabad ": 9041,
+    "Hyd": 9035
+  },
+  "is_test_counts": {
+    "False": 339332,
+    "True": 917
+  },
+  "timestamp_patterns": {
+    "ends_with_Z": 102224,
+    "contains_plus_offset": 0,
+    "contains_minus_offset": 0,
+    "no_visible_timezone_suffix": 238025,
+    "samples": [
+      "2026-08-24T13:17:47Z",
+      "2026-11-10 18:02:19",
+      "2026-09-22 07:25:16",
+      "2026-08-04 12:01:43",
+      "2026-08-09 14:55:58",
+      "2026-09-22 22:56:50",
+      "2026-08-16 10:54:20",
+      "2026-09-11 17:21:18",
+      "2026-10-16 00:02:27",
+      "2026-09-29 10:51:53"
+    ]
+  },
+  "refund_investigation": {
+    "refunded_status_rows": 10128,
+    "negative_gmv_rows": 10128,
+    "negative_discount_rows": 0,
+    "negative_delivery_fee_rows": 0
+  },
+  "possible_parent_reference_columns": []
+}
