@@ -1,0 +1,3 @@
+order_period,order_count,net_revenue,rider_cost,packaging_cost,night_store_overhead,total_contribution_margin,contribution_margin_per_order
+Day,144383,20067264.759199727,5026270.0,1010681.0,0.0,14030313.759199727,97.1742778526539
+Night,29343,3336581.5704000285,1701894.0,205401.0,2097600.0,-668313.4295999715,-22.775906676208006

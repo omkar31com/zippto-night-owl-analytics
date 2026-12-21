@@ -1,0 +1,74 @@
+[
+  {
+    "question_number": 1,
+    "question": "How many delivered orders are there after cleaning (all 16 weeks)?",
+    "result_rows": 1,
+    "result_json": "[{\"total_delivered_orders\":316981}]"
+  },
+  {
+    "question_number": 2,
+    "question": "What is the net GMV (GMV minus refunds) by city since launch? Rank the cities.",
+    "result_rows": 4,
+    "result_json": "[{\"city\":\"Bengaluru\",\"delivered_gmv\":32768928.7000001632,\"signed_refund_gmv\":-645156.9600000007,\"net_gmv\":32123771.7400001623},{\"city\":\"Mumbai\",\"delivered_gmv\":29750189.9999999814,\"signed_refund_gmv\":-586162.5100000009,\"net_gmv\":29164027.4899999797},{\"city\":\"Gurugram\",\"delivered_gmv\":17351666.9199999273,\"signed_refund_gmv\":-334294.2599999998,\"net_gmv\":17017372.6599999256},{\"city\":\"Hyderabad\",\"delivered_gmv\":17133019.8200001977,\"signed_refund_gmv\":-317167.3000000003,\"net_gmv\":16815852.520000197}]"
+  },
+  {
+    "question_number": 3,
+    "question": "What share of orders since launch are night orders (%)?",
+    "result_rows": 1,
+    "result_json": "[{\"night_orders\":29343,\"total_orders\":173726,\"night_order_share_pct\":16.8903906151}]"
+  },
+  {
+    "question_number": 4,
+    "question": "What is the average order value (GMV) of night orders and of day orders since launch?",
+    "result_rows": 2,
+    "result_json": "[{\"order_period\":\"Day\",\"order_count\":144383,\"average_order_value\":575.3007707279},{\"order_period\":\"Night\",\"order_count\":29343,\"average_order_value\":475.0759724636}]"
+  },
+  {
+    "question_number": 5,
+    "question": "What is the on-time % (delivered within the promised minutes) for night and for day orders since launch?",
+    "result_rows": 2,
+    "result_json": "[{\"order_period\":\"Day\",\"order_count\":144383,\"on_time_orders\":96136,\"on_time_pct\":66.5840161238},{\"order_period\":\"Night\",\"order_count\":29343,\"on_time_orders\":23566,\"on_time_pct\":80.3121698531}]"
+  },
+  {
+    "question_number": 6,
+    "question": "What is the contribution margin per order for night and for day orders since launch?",
+    "result_rows": 2,
+    "result_json": "[{\"order_period\":\"Day\",\"order_count\":144383,\"net_revenue\":20067264.7591997273,\"rider_cost\":5026270.0,\"packaging_cost\":1010681.0,\"night_store_overhead\":0.0,\"total_contribution_margin\":14030313.7591997273,\"contribution_margin_per_order\":97.1742778527},{\"order_period\":\"Night\",\"order_count\":29343,\"net_revenue\":3336581.5704000285,\"rider_cost\":1701894.0,\"packaging_cost\":205401.0,\"night_store_overhead\":2097600.0,\"total_contribution_margin\":-668313.4295999715,\"contribution_margin_per_order\":-22.7759066762}]"
+  },
+  {
+    "question_number": 7,
+    "question": "Which city has the most negative contribution margin per night order?",
+    "result_rows": 1,
+    "result_json": "[{\"city\":\"Hyderabad\",\"night_order_count\":5061,\"net_revenue\":580268.8256000018,\"rider_cost\":293538.0,\"packaging_cost\":35427.0,\"night_store_overhead\":524400.0,\"total_contribution_margin\":-273096.1743999982,\"contribution_margin_per_night_order\":-53.9609117566}]"
+  },
+  {
+    "question_number": 8,
+    "question": "What is the night repeat rate: of customers with at least one night order since launch, what % placed 2 or more?",
+    "result_rows": 1,
+    "result_json": "[{\"customers_with_night_orders\":8968,\"repeat_night_customers\":7687,\"night_repeat_rate_pct\":85.7158786798}]"
+  },
+  {
+    "question_number": 9,
+    "question": "What is the refund rate (refunded GMV as % of GMV) for night and for day orders since launch?",
+    "result_rows": 2,
+    "result_json": "[{\"order_period\":\"Day\",\"gross_gmv\":83063651.1800002903,\"refunded_gmv\":1503782.7500000005,\"refund_rate_pct\":1.8103980846},{\"order_period\":\"Night\",\"gross_gmv\":13940154.2599999681,\"refunded_gmv\":378998.28,\"refund_rate_pct\":2.7187524107}]"
+  },
+  {
+    "question_number": 10,
+    "question": "How many duplicate order rows did you remove?",
+    "result_rows": 1,
+    "result_json": "[{\"exact_duplicate_rows_removed\":1133.0,\"logical_duplicate_rows_removed\":2569.0,\"total_duplicate_rows_removed\":3702.0}]"
+  },
+  {
+    "question_number": 11,
+    "question": "How many raw rows have timestamps stamped in UTC?",
+    "result_rows": 1,
+    "result_json": "[{\"raw_utc_timestamp_rows\":102224}]"
+  },
+  {
+    "question_number": 12,
+    "question": "How many night orders per assigned user did the free-delivery group and the control group place since launch, and what is the % lift?",
+    "result_rows": 2,
+    "result_json": "[{\"experiment_group\":\"control\",\"assigned_users\":20902,\"total_night_orders\":13589.0,\"night_orders_per_assigned_user\":0.6501291742,\"lift_vs_control_pct\":null},{\"experiment_group\":\"free_delivery\",\"assigned_users\":21098,\"total_night_orders\":15754.0,\"night_orders_per_assigned_user\":0.7467058489,\"lift_vs_control_pct\":14.8549978189}]"
+  }
+]
