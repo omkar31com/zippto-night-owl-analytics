@@ -1,4 +1,5 @@
-﻿from pathlib import Path
+
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -16,9 +17,387 @@ st.set_page_config(
     layout="wide"
 )
 
-st.title("🌙 Zippto Night Owl Analytics")
-st.caption(
-    "Post-launch business performance and free-delivery experiment dashboard"
+
+# ------------------------------------------------------------
+# NIGHT OWL VISUAL SYSTEM
+# ------------------------------------------------------------
+
+st.markdown(
+    """
+    <style>
+    @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
+
+    :root {
+        --owl-bg: #080d16;
+        --owl-panel: #101a28;
+        --owl-panel-2: #142235;
+        --owl-border: rgba(148, 163, 184, .15);
+        --owl-text: #edf4fb;
+        --owl-muted: #91a3b8;
+        --owl-teal: #4dd6c3;
+        --owl-blue: #79a9ff;
+    }
+
+    html, body, [class*="css"] {
+        font-family: 'DM Sans', sans-serif;
+    }
+
+    .stApp {
+        background:
+            radial-gradient(ellipse at 12% 0%, rgba(42, 105, 125, .18), transparent 34%),
+            radial-gradient(ellipse at 88% 8%, rgba(57, 83, 139, .16), transparent 30%),
+            var(--owl-bg);
+        color: var(--owl-text);
+    }
+
+    [data-testid="stHeader"] {
+        background: rgba(8, 13, 22, .78);
+    }
+
+    [data-testid="stToolbar"] {
+        right: 1.5rem;
+    }
+
+    .block-container {
+        max-width: 1500px;
+        padding-top: 2rem;
+        padding-bottom: 3rem;
+    }
+
+    h1, h2, h3, h4 {
+        font-family: 'Manrope', sans-serif !important;
+        letter-spacing: -.035em;
+    }
+
+    h1 {
+        color: #f4f8fc !important;
+        font-weight: 800 !important;
+    }
+
+    h2, h3 {
+        color: #e8f1f8 !important;
+        font-weight: 700 !important;
+    }
+
+    p, label, .stMarkdown {
+        color: #c3d0df;
+    }
+
+    [data-testid="stSidebar"] {
+        background: linear-gradient(180deg, #0d1725 0%, #0a111d 100%);
+        border-right: 1px solid var(--owl-border);
+    }
+
+    [data-testid="stSidebar"] > div:first-child {
+        padding-top: 1.5rem;
+    }
+
+    [data-testid="stSidebar"] [data-testid="stMarkdownContainer"] p {
+        color: #9fb0c4;
+    }
+
+    [data-testid="stSelectbox"] label {
+        color: #d6e2ef !important;
+        font-weight: 600;
+    }
+
+    [data-baseweb="select"] > div {
+        background: #111e2d;
+        border: 1px solid rgba(148, 163, 184, .22);
+        border-radius: 10px;
+    }
+
+    [data-testid="stMetric"] {
+        background: linear-gradient(
+            145deg,
+            rgba(20, 34, 53, .96),
+            rgba(13, 24, 39, .96)
+        );
+        border: 1px solid rgba(123, 157, 190, .19);
+        border-radius: 15px;
+        padding: 17px 18px 15px;
+        min-height: 118px;
+        box-shadow: 0 8px 26px rgba(0, 0, 0, .16);
+        transition: transform .18s ease,
+                    border-color .18s ease,
+                    box-shadow .18s ease;
+        animation: rise-in .48s ease both;
+    }
+
+    [data-testid="stMetric"]:hover {
+        transform: translateY(-3px);
+        border-color: rgba(77, 214, 195, .48);
+        box-shadow: 0 12px 30px rgba(0, 0, 0, .24);
+    }
+
+    [data-testid="stMetricLabel"] p {
+        color: #9fb2c7 !important;
+        font-size: .82rem;
+        font-weight: 600;
+    }
+
+    [data-testid="stMetricValue"] {
+        color: #f2f7fc !important;
+        font-family: 'Manrope', sans-serif;
+        font-weight: 800;
+    }
+
+    [data-testid="stMetricDelta"] {
+        font-size: .76rem;
+    }
+
+    [data-testid="stVerticalBlockBorderWrapper"] {
+        border-color: var(--owl-border) !important;
+        border-radius: 16px !important;
+    }
+
+    /* Stable Plotly chart containers */
+    [data-testid="stPlotlyChart"] {
+        box-sizing: border-box;
+        background: rgba(15, 26, 41, .62);
+        border: 1px solid var(--owl-border);
+        border-radius: 16px;
+        padding: 8px;
+        overflow: hidden !important;
+        min-width: 0;
+    }
+
+    [data-testid="stPlotlyChart"] > div {
+        box-sizing: border-box;
+        width: 100% !important;
+        max-width: 100% !important;
+        overflow: hidden !important;
+    }
+
+    [data-testid="stPlotlyChart"] iframe {
+        display: block;
+        width: 100% !important;
+        max-width: 100% !important;
+        border: none !important;
+        overflow: hidden !important;
+    }
+
+    /* Dark table container */
+    [data-testid="stDataFrame"] {
+        border: 1px solid rgba(77, 214, 195, .16);
+        border-radius: 12px;
+        overflow: hidden;
+        background: #0f1a29;
+    }
+
+    [data-testid="stDataFrame"] canvas {
+        border-radius: 12px;
+    }
+
+    [data-testid="stDownloadButton"] button,
+    .stButton button {
+        border-radius: 10px;
+        border: 1px solid rgba(77, 214, 195, .42);
+        background: linear-gradient(
+            135deg,
+            rgba(37, 133, 127, .22),
+            rgba(42, 89, 133, .24)
+        );
+        color: #e9fffb;
+        font-weight: 700;
+        transition: all .18s ease;
+    }
+
+    [data-testid="stDownloadButton"] button:hover,
+    .stButton button:hover {
+        border-color: var(--owl-teal);
+        background: rgba(48, 151, 143, .28);
+        transform: translateY(-1px);
+    }
+
+    hr {
+        border-color: rgba(148, 163, 184, .14) !important;
+    }
+
+    [data-testid="stCaptionContainer"] {
+        color: #8498ad;
+    }
+
+    .owl-hero {
+        position: relative;
+        overflow: hidden;
+        padding: 28px 30px 25px;
+        margin: 0 0 24px;
+        border: 1px solid rgba(105, 160, 183, .23);
+        border-radius: 20px;
+        background: linear-gradient(
+            112deg,
+            rgba(18, 43, 58, .96),
+            rgba(16, 29, 48, .94) 55%,
+            rgba(25, 37, 65, .94)
+        );
+        box-shadow: 0 18px 48px rgba(0, 0, 0, .22);
+    }
+
+    .owl-hero:after {
+        content: '✦';
+        position: absolute;
+        right: 7%;
+        top: -35px;
+        font-size: 190px;
+        line-height: 1;
+        color: rgba(104, 218, 202, .055);
+        transform: rotate(12deg);
+        pointer-events: none;
+    }
+
+    .owl-eyebrow {
+        color: #75dccc;
+        font-size: .72rem;
+        font-weight: 800;
+        letter-spacing: .19em;
+        text-transform: uppercase;
+        margin-bottom: 9px;
+    }
+
+    .owl-title {
+        color: #f4f8fc;
+        font-family: 'Manrope', sans-serif;
+        font-size: clamp(1.75rem, 3vw, 2.55rem);
+        font-weight: 800;
+        letter-spacing: -.055em;
+        line-height: 1.12;
+        margin: 0;
+    }
+
+    .owl-subtitle {
+        color: #a8bacb;
+        margin-top: 10px;
+        font-size: .96rem;
+        max-width: 720px;
+    }
+
+    .owl-meta {
+        display: flex;
+        gap: 9px;
+        flex-wrap: wrap;
+        margin-top: 18px;
+    }
+
+    .owl-chip {
+        display: inline-block;
+        color: #c9e7e3;
+        background: rgba(77, 214, 195, .09);
+        border: 1px solid rgba(77, 214, 195, .2);
+        border-radius: 999px;
+        padding: 5px 10px;
+        font-size: .72rem;
+        font-weight: 700;
+    }
+
+    .owl-section-kicker {
+        color: #70d7c7;
+        font-size: .69rem;
+        font-weight: 800;
+        letter-spacing: .16em;
+        text-transform: uppercase;
+        margin: 4px 0 5px;
+    }
+
+    .owl-note {
+        color: #a9bacb;
+        background: rgba(19, 34, 51, .7);
+        border-left: 3px solid #4dd6c3;
+        border-radius: 0 9px 9px 0;
+        padding: 10px 13px;
+        font-size: .82rem;
+        margin: 8px 0 15px;
+    }
+
+    .owl-footer {
+        color: #71869c;
+        font-size: .76rem;
+        text-align: center;
+        padding: 12px 0 2px;
+    }
+
+    .owl-table-heading {
+        color: #9fb4c9;
+        font-size: .76rem;
+        font-weight: 700;
+        letter-spacing: .08em;
+        text-transform: uppercase;
+        margin: 12px 0 7px;
+    }
+
+    @keyframes rise-in {
+        from {
+            opacity: 0;
+            transform: translateY(8px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        *, *:before, *:after {
+            animation: none !important;
+            transition: none !important;
+        }
+    }
+
+    @media (max-width: 700px) {
+        .block-container {
+            padding: 1rem .8rem 2rem;
+        }
+
+        .owl-hero {
+            padding: 22px 19px;
+        }
+
+        [data-testid="stMetric"] {
+            min-height: 104px;
+            padding: 13px;
+        }
+    }
+    </style>
+    """,
+    unsafe_allow_html=True,
+)
+
+
+# ------------------------------------------------------------
+# PLOTLY DEFAULT THEME
+# ------------------------------------------------------------
+
+px.defaults.template = "plotly_dark"
+
+px.defaults.color_discrete_sequence = [
+    "#4dd6c3",
+    "#79a9ff",
+    "#e6b96b",
+    "#b49aff"
+]
+
+
+# ------------------------------------------------------------
+# DASHBOARD HERO
+# ------------------------------------------------------------
+
+st.markdown(
+    """
+    <section class="owl-hero">
+      <div class="owl-eyebrow">Zippto · Operations Intelligence</div>
+      <h1 class="owl-title">Night Owl Analytics</h1>
+      <div class="owl-subtitle">
+        A clear view of overnight delivery economics,
+        customer behaviour and the free-delivery experiment.
+      </div>
+      <div class="owl-meta">
+        <span class="owl-chip">✦ 4-city performance</span>
+        <span class="owl-chip">◷ 28 Sep — 23 Nov 2026</span>
+        <span class="owl-chip">◈ Experiment monitoring</span>
+      </div>
+    </section>
+    """,
+    unsafe_allow_html=True,
 )
 
 
@@ -236,7 +615,7 @@ total_assigned_by_city = (
 
 # ------------------------------------------------------------
 # BUILD COMPLETE NIGHT STORE-DATE GRID
-# This includes store-nights with zero orders.
+# Includes store-nights with zero orders.
 # ------------------------------------------------------------
 
 night_stores = stores.loc[
@@ -270,7 +649,40 @@ store_night_grid["night_overhead"] = (
 # FILTER CONTROLS
 # ------------------------------------------------------------
 
-st.sidebar.header("Dashboard Filters")
+st.sidebar.markdown(
+    """
+    <div style="padding: 5px 0 18px;">
+      <div style="
+          font-size:.68rem;
+          letter-spacing:.18em;
+          font-weight:800;
+          color:#62d6c5;">
+          NIGHT OWL
+      </div>
+      <div style="
+          font-family:Manrope,sans-serif;
+          font-size:1.28rem;
+          font-weight:800;
+          color:#f0f6fb;
+          margin-top:3px;">
+          Control room
+      </div>
+      <div style="
+          font-size:.78rem;
+          color:#8196aa;
+          margin-top:4px;">
+          Explore the operating picture
+      </div>
+    </div>
+    """,
+    unsafe_allow_html=True,
+)
+
+st.sidebar.markdown("### Dashboard filters")
+
+st.sidebar.caption(
+    "Selections update every KPI, chart and order record."
+)
 
 city_options = [
     "All Cities"
@@ -373,7 +785,6 @@ if selected_week is not None:
         )
     ]
 
-# Night overhead applies only when Night orders are included.
 include_night_overhead = (
     selected_hour_band in ["All Hour Bands", "Night"]
 )
@@ -382,12 +793,12 @@ if not include_night_overhead:
     filtered_store_nights = filtered_store_nights.iloc[0:0]
 
 
-# Calculate overhead city by city.
 overhead_by_city = (
     filtered_store_nights
     .groupby("city")["night_overhead"]
     .sum()
 )
+
 
 if selected_experiment == "All Groups":
 
@@ -492,8 +903,73 @@ on_time_rate = (
 
 
 # ------------------------------------------------------------
+# REUSABLE DARK TABLE STYLING
+# ------------------------------------------------------------
+
+def style_dark_table(dataframe):
+    """
+    Apply a consistent dark visual style to summary tables.
+    """
+
+    return (
+        dataframe.style
+        .set_properties(
+            **{
+                "background-color": "#101a28",
+                "color": "#dce8f3",
+                "border-color": "#26384c",
+                "padding": "10px",
+                "font-size": "13px"
+            }
+        )
+        .set_table_styles(
+            [
+                {
+                    "selector": "th",
+                    "props": [
+                        ("background-color", "#142b3b"),
+                        ("color", "#75dccc"),
+                        ("font-weight", "700"),
+                        ("border-color", "#30475c"),
+                        ("padding", "11px")
+                    ]
+                },
+                {
+                    "selector": "td",
+                    "props": [
+                        ("border-color", "#26384c")
+                    ]
+                },
+                {
+                    "selector": "tbody tr:hover td",
+                    "props": [
+                        ("background-color", "#172b3e"),
+                        ("color", "#ffffff")
+                    ]
+                },
+                {
+                    "selector": "table",
+                    "props": [
+                        ("border-collapse", "collapse"),
+                        ("width", "100%"),
+                        ("border-radius", "10px"),
+                        ("overflow", "hidden")
+                    ]
+                }
+            ],
+            overwrite=False
+        )
+    )
+
+
+# ------------------------------------------------------------
 # KPI CARDS
 # ------------------------------------------------------------
+
+st.markdown(
+    '<div class="owl-section-kicker">01 / Executive overview</div>',
+    unsafe_allow_html=True
+)
 
 st.subheader("Business Performance")
 
@@ -537,11 +1013,28 @@ st.caption(
     "On-Time = delivered minutes less than or equal to promised minutes."
 )
 
-st.caption(
-    f"Allocated night overhead: ₹{allocated_overhead:,.2f}. "
-    "When an experiment group is selected, fixed overhead is allocated "
-    "using that group's share of assigned customers within each city."
+st.markdown(
+    f'<div class="owl-note"><b>Cost allocation note</b> · '
+    f'Allocated night overhead: ₹{allocated_overhead:,.2f}. '
+    'When an experiment group is selected, fixed overhead is allocated '
+    'using that group’s share of assigned customers within each city. '
+    'This is a reporting allocation convention, not a separately '
+    'measured group-specific fixed cost.</div>',
+    unsafe_allow_html=True,
 )
+
+
+# ------------------------------------------------------------
+# CHART LAYOUT SETTINGS
+# ------------------------------------------------------------
+
+CHART_HEIGHT = 430
+
+CHART_CONFIG = {
+    "displayModeBar": False,
+    "responsive": True,
+    "scrollZoom": False
+}
 
 
 # ------------------------------------------------------------
@@ -549,7 +1042,13 @@ st.caption(
 # ------------------------------------------------------------
 
 st.divider()
-st.subheader("1. Daily Order Trend")
+
+st.markdown(
+    '<div class="owl-section-kicker">02 / Demand pattern</div>',
+    unsafe_allow_html=True
+)
+
+st.subheader("Daily Order Trend")
 
 if filtered_orders.empty:
 
@@ -574,12 +1073,49 @@ else:
 
     daily_chart.update_layout(
         xaxis_title="Order Date",
-        yaxis_title="Delivered Orders"
+        yaxis_title="Delivered Orders",
+        template="plotly_dark",
+        paper_bgcolor="rgba(0,0,0,0)",
+        plot_bgcolor="rgba(0,0,0,0)",
+        font=dict(
+            family="DM Sans, sans-serif",
+            color="#c5d3e1"
+        ),
+        title=dict(
+            font=dict(size=15, color="#eaf2f8")
+        ),
+        margin=dict(l=18, r=18, t=55, b=25),
+        height=CHART_HEIGHT,
+        hoverlabel=dict(
+            bgcolor="#142235",
+            bordercolor="#4dd6c3",
+            font_color="#f2f7fc"
+        )
+    )
+
+    daily_chart.update_traces(
+        line=dict(width=3, color="#4dd6c3"),
+        marker=dict(
+            size=6,
+            line=dict(width=1, color="#0b1420")
+        )
+    )
+
+    daily_chart.update_xaxes(
+        showgrid=False,
+        automargin=True
+    )
+
+    daily_chart.update_yaxes(
+        gridcolor="rgba(148,163,184,.13)",
+        automargin=True
     )
 
     st.plotly_chart(
         daily_chart,
-        use_container_width=True
+        use_container_width=True,
+        height=CHART_HEIGHT,
+        config=CHART_CONFIG
     )
 
 
@@ -587,7 +1123,12 @@ else:
 # HOURLY DEMAND
 # ------------------------------------------------------------
 
-st.subheader("2. Hourly Demand")
+st.markdown(
+    '<div class="owl-section-kicker">03 / Intraday activity</div>',
+    unsafe_allow_html=True
+)
+
+st.subheader("Hourly Demand")
 
 if filtered_orders.empty:
 
@@ -617,12 +1158,47 @@ else:
         xaxis=dict(
             tickmode="linear",
             dtick=1
+        ),
+        template="plotly_dark",
+        paper_bgcolor="rgba(0,0,0,0)",
+        plot_bgcolor="rgba(0,0,0,0)",
+        font=dict(
+            family="DM Sans, sans-serif",
+            color="#c5d3e1"
+        ),
+        title=dict(
+            font=dict(size=15, color="#eaf2f8")
+        ),
+        margin=dict(l=18, r=18, t=55, b=25),
+        height=CHART_HEIGHT,
+        hoverlabel=dict(
+            bgcolor="#142235",
+            bordercolor="#4dd6c3",
+            font_color="#f2f7fc"
         )
+    )
+
+    hourly_chart.update_traces(
+        marker_line_width=0,
+        opacity=.9,
+        marker_color="#4dd6c3"
+    )
+
+    hourly_chart.update_xaxes(
+        showgrid=False,
+        automargin=True
+    )
+
+    hourly_chart.update_yaxes(
+        gridcolor="rgba(148,163,184,.13)",
+        automargin=True
     )
 
     st.plotly_chart(
         hourly_chart,
-        use_container_width=True
+        use_container_width=True,
+        height=CHART_HEIGHT,
+        config=CHART_CONFIG
     )
 
 
@@ -630,7 +1206,12 @@ else:
 # CITY PERFORMANCE
 # ------------------------------------------------------------
 
-st.subheader("3. City Performance")
+st.markdown(
+    '<div class="owl-section-kicker">04 / Geography</div>',
+    unsafe_allow_html=True
+)
+
+st.subheader("City Performance")
 
 if filtered_orders.empty:
 
@@ -718,26 +1299,110 @@ else:
         title="Contribution Margin per Order by City",
         labels={
             "city": "City",
-            "contribution_per_order": "Contribution Margin / Order (₹)"
-        }
+            "contribution_per_order": (
+                "Contribution Margin / Order (₹)"
+            )
+        },
+        color="contribution_per_order",
+        color_continuous_scale=[
+            "#e28b78",
+            "#e6b96b",
+            "#4dd6c3"
+        ],
+    )
+
+    city_chart.update_layout(
+        template="plotly_dark",
+        paper_bgcolor="rgba(0,0,0,0)",
+        plot_bgcolor="rgba(0,0,0,0)",
+        font=dict(
+            family="DM Sans, sans-serif",
+            color="#c5d3e1"
+        ),
+        title=dict(
+            font=dict(size=15, color="#eaf2f8")
+        ),
+        margin=dict(l=18, r=18, t=55, b=25),
+        height=CHART_HEIGHT,
+        coloraxis_showscale=False,
+        hoverlabel=dict(
+            bgcolor="#142235",
+            bordercolor="#4dd6c3",
+            font_color="#f2f7fc"
+        )
+    )
+
+    city_chart.update_xaxes(
+        showgrid=False,
+        automargin=True
+    )
+
+    city_chart.update_yaxes(
+        gridcolor="rgba(148,163,184,.13)",
+        automargin=True
     )
 
     st.plotly_chart(
         city_chart,
-        use_container_width=True
+        use_container_width=True,
+        height=CHART_HEIGHT,
+        config=CHART_CONFIG
+    )
+
+    # Business-friendly table column names
+    city_display = city_performance[
+        [
+            "city",
+            "orders",
+            "gmv",
+            "allocated_overhead",
+            "contribution",
+            "contribution_per_order"
+        ]
+    ].rename(
+        columns={
+            "city": "City",
+            "orders": "Delivered Orders",
+            "gmv": "GMV",
+            "allocated_overhead": "Allocated Night Overhead",
+            "contribution": "Contribution Margin",
+            "contribution_per_order": "CM / Order"
+        }
+    )
+
+    city_display["Delivered Orders"] = (
+        city_display["Delivered Orders"].astype(int)
+    )
+
+    city_styled = (
+        city_display.style
+        .format(
+            {
+                "GMV": "₹{:,.2f}",
+                "Allocated Night Overhead": "₹{:,.2f}",
+                "Contribution Margin": "₹{:,.2f}",
+                "CM / Order": "₹{:,.2f}",
+                "Delivered Orders": "{:,}"
+            }
+        )
+    )
+
+    st.markdown(
+        '<div class="owl-table-heading">City-level financial summary</div>',
+        unsafe_allow_html=True
     )
 
     st.dataframe(
-        city_performance[
-            [
-                "city",
-                "orders",
-                "gmv",
-                "allocated_overhead",
-                "contribution",
-                "contribution_per_order"
-            ]
-        ].round(2),
+        style_dark_table(city_styled.data)
+        .format(
+            {
+                "GMV": "₹{:,.2f}",
+                "Allocated Night Overhead": "₹{:,.2f}",
+                "Contribution Margin": "₹{:,.2f}",
+                "CM / Order": "₹{:,.2f}",
+                "Delivered Orders": "{:,}"
+            }
+        ),
         use_container_width=True,
         hide_index=True
     )
@@ -747,7 +1412,12 @@ else:
 # EXPERIMENT GROUP COMPARISON
 # ------------------------------------------------------------
 
-st.subheader("4. Experiment Group Comparison")
+st.markdown(
+    '<div class="owl-section-kicker">05 / Experiment readout</div>',
+    unsafe_allow_html=True
+)
+
+st.subheader("Experiment Group Comparison")
 
 if selected_experiment == "All Groups":
 
@@ -801,17 +1471,119 @@ if selected_experiment == "All Groups":
         title="Delivered Orders per Assigned Customer",
         labels={
             "experiment_group": "Experiment Group",
-            "orders_per_assigned_customer": "Orders per Assigned Customer"
-        }
+            "orders_per_assigned_customer": (
+                "Orders per Assigned Customer"
+            )
+        },
+        color="experiment_group",
+        color_discrete_map={
+            "control": "#79a9ff",
+            "free_delivery": "#4dd6c3"
+        },
+    )
+
+    experiment_chart.update_layout(
+        template="plotly_dark",
+        paper_bgcolor="rgba(0,0,0,0)",
+        plot_bgcolor="rgba(0,0,0,0)",
+        font=dict(
+            family="DM Sans, sans-serif",
+            color="#c5d3e1"
+        ),
+        title=dict(
+            font=dict(size=15, color="#eaf2f8")
+        ),
+        margin=dict(l=18, r=18, t=55, b=25),
+        height=CHART_HEIGHT,
+        showlegend=False,
+        hoverlabel=dict(
+            bgcolor="#142235",
+            bordercolor="#4dd6c3",
+            font_color="#f2f7fc"
+        )
+    )
+
+    experiment_chart.update_xaxes(
+        showgrid=False,
+        automargin=True
+    )
+
+    experiment_chart.update_yaxes(
+        gridcolor="rgba(148,163,184,.13)",
+        automargin=True
     )
 
     st.plotly_chart(
         experiment_chart,
-        use_container_width=True
+        use_container_width=True,
+        height=CHART_HEIGHT,
+        config=CHART_CONFIG
+    )
+
+    # Business-friendly experiment table
+    experiment_display = experiment_summary[
+        [
+            "experiment_group",
+            "delivered_orders",
+            "gmv",
+            "customers_with_orders",
+            "assigned_customers",
+            "orders_per_assigned_customer"
+        ]
+    ].rename(
+        columns={
+            "experiment_group": "Experiment Group",
+            "delivered_orders": "Delivered Orders",
+            "gmv": "GMV",
+            "customers_with_orders": "Customers with Orders",
+            "assigned_customers": "Assigned Customers",
+            "orders_per_assigned_customer": (
+                "Orders / Assigned Customer"
+            )
+        }
+    )
+
+    experiment_display["Delivered Orders"] = (
+        experiment_display["Delivered Orders"].astype(int)
+    )
+
+    experiment_display["Customers with Orders"] = (
+        experiment_display["Customers with Orders"].astype(int)
+    )
+
+    experiment_display["Assigned Customers"] = (
+        experiment_display["Assigned Customers"].astype(int)
+    )
+
+    experiment_styled = (
+        experiment_display.style
+        .format(
+            {
+                "GMV": "₹{:,.2f}",
+                "Delivered Orders": "{:,}",
+                "Customers with Orders": "{:,}",
+                "Assigned Customers": "{:,}",
+                "Orders / Assigned Customer": "{:.3f}"
+            }
+        )
+    )
+
+    st.markdown(
+        '<div class="owl-table-heading">Experiment group summary</div>',
+        unsafe_allow_html=True
     )
 
     st.dataframe(
-        experiment_summary.round(3),
+        style_dark_table(experiment_styled.data)
+        .format(
+            {
+                "GMV": "₹{:,.2f}",
+                "Delivered Orders": "{:,}",
+                "Customers with Orders": "{:,}",
+                "Assigned Customers": "{:,}",
+                "Orders / Assigned Customer": "{:.3f}"
+            }
+        ),
         use_container_width=True,
         hide_index=True
     )
@@ -829,7 +1601,13 @@ else:
 # ------------------------------------------------------------
 
 st.divider()
-st.subheader("5. Order-Level Drill-Down")
+
+st.markdown(
+    '<div class="owl-section-kicker">06 / Operational detail</div>',
+    unsafe_allow_html=True
+)
+
+st.subheader("Order-Level Drill-Down")
 
 st.write(
     f"Showing {len(filtered_orders):,} orders matching the selected filters."
@@ -862,8 +1640,10 @@ if filtered_orders.empty:
 else:
 
     st.dataframe(
-        filtered_orders[drilldown_columns]
-        .sort_values("created_at_ist", ascending=False),
+        filtered_orders[drilldown_columns].sort_values(
+            "created_at_ist",
+            ascending=False
+        ),
         use_container_width=True,
         hide_index=True
     )
@@ -886,7 +1666,13 @@ else:
 
 st.divider()
 
-st.caption(
-    "Zippto Night Owl Analytics | AccioJob AI Open 2026 | "
-    "Data source: cleaned project Parquet files"
+st.markdown(
+    '<div class="owl-footer">'
+    'ZIPPTO NIGHT OWL ANALYTICS &nbsp;·&nbsp; ACCIOJOB AI OPEN 2026'
+    '<br>'
+    '<span style="color:#52677d;">'
+    'Decision support built on validated, cleaned project data'
+    '</span>'
+    '</div>',
+    unsafe_allow_html=True,
 )
