@@ -1,0 +1,6 @@
+test_name,metric,free_delivery_value,control_value,test_statistic,p_value,alpha,significant_at_5pct,interpretation
+SRM chi-square,50:50 assignment,21098,20902,0.9146666666666666,0.33887923920748797,0.05,False,No statistically significant sample ratio mismatch detected.
+Chi-square test,Pre-launch customer conversion rate,0.8681865579675798,0.8576691225720027,9.8206723275147,0.001725612509309822,0.05,True,Statistically significant pre-launch conversion imbalance.
+Welch t-test,Pre-launch orders per assigned customer,3.40757417764717,3.4141230504257964,-0.22024504216871033,0.8256813902954211,0.05,False,No statistically significant pre-launch order-frequency imbalance.
+Welch t-test,Pre-launch AOV among purchasing customers,575.6639635771767,578.4924629099229,-1.5003656445142315,0.13352842743276186,0.05,False,No statistically significant pre-launch AOV imbalance.
+Chi-square test,Customer city distribution,See city contingency table,See city contingency table,2.4061572696258606,0.4924894781041237,0.05,False,No statistically significant city-distribution imbalance.
