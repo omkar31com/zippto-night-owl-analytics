@@ -1,4 +1,4 @@
-﻿pandas
+pandas
 duckdb
 pyarrow
 scipy
