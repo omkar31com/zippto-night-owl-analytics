@@ -1,7 +1,9 @@
-pandas
+﻿pandas
 duckdb
 pyarrow
 scipy
 statsmodels
 plotly
 streamlit
+reportlab
+pypdf
