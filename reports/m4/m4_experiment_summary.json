@@ -1,0 +1,29 @@
+{
+    "launch_date": "2026-09-28",
+    "assigned_customers": 42000,
+    "free_delivery_customers": 21098,
+    "control_customers": 20902,
+    "postlaunch_delivered_orders": 173726,
+    "night_enabled_stores": 16,
+    "calendar_nights": 57,
+    "store_night_grid_rows": 912,
+    "zero_order_store_nights": 16,
+    "total_night_overhead": 2097600.0,
+    "overhead_per_assigned_user": 49.94285714285714,
+    "aov_primary_definition": "Total delivered GMV divided by total delivered orders within each group.",
+    "aov_primary_inference": "Customer-level percentile bootstrap confidence interval and customer-level permutation-test p-value.",
+    "aov_secondary_definition": "Mean customer-level AOV among post-launch purchasers only.",
+    "overhead_allocation_method": "Total fixed night-store overhead from the complete night-enabled store x calendar-night grid is allocated equally across all assigned customers.",
+    "bootstrap_iterations": 5000,
+    "permutation_iterations": 5000,
+    "random_seed": 20261222,
+    "novelty_multiple_testing_correction": "Holm correction across 16 weekly comparisons.",
+    "analysis_notes": [
+        "Unadjusted comparisons use customer-level observations.",
+        "Adjusted models control for pre-launch conversion and city.",
+        "Purchaser-only AOV is conditional and may be affected by selection.",
+        "The fixed overhead allocation is common to all assigned customers.",
+        "Weekly p-values are reported both before and after Holm correction.",
+        "The adjusted models are sensitivity analyses, not proof of complete removal of confounding."
+    ]
+}

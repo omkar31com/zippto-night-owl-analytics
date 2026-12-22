@@ -1,0 +1,3 @@
+experiment_group,assigned_users,converted_users,total_delivered_orders,total_gmv,total_variable_cm,total_cm_after_overhead,conversion_rate,orders_per_assigned_user,order_weighted_aov,cm_per_assigned_user,mean_customer_aov_among_purchasers
+free_delivery,21098,18882,88625,49504878.17,7687491.459,6633797.059,0.894966347521092,4.200635131292065,558.5881880959098,314.4277684614656,563.1214046760496
+control,20902,18698,85101,47498927.27,7772108.8706,6728203.2706,0.8945555449239307,4.071428571428571,558.1476982644152,321.8927983255191,560.7463727832558

@@ -1,0 +1,5 @@
+metric,adjusted_treatment_effect,ci_95_lower,ci_95_upper,p_value,significant_at_5pct,model
+Conversion rate,-0.001810744245059663,-0.007508911378357143,0.0038874228882378173,0.5333957724060978,False,Logistic regression average marginal effect
+Orders per assigned customer,0.1023782984799815,0.0388330991556205,0.1659234978043425,0.0015900965546064496,True,OLS with HC3 robust standard errors
+Mean customer AOV among purchasers (conditional),2.343066624554778,-1.0413411199398452,5.727474369049402,0.17481079635419117,False,OLS with HC3 robust standard errors
+Contribution margin per assigned customer,-10.057125674780323,-16.155046965858403,-3.959204383702244,0.0012270695653375742,True,OLS with HC3 robust standard errors
