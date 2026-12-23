@@ -1739,13 +1739,283 @@ else:
         st.error(f"Unable to display Bonus 1 results: {bonus1_error}")
 
 
+# ------------------------------------------------------------
+# NIGHT DEMAND FORECAST & UNIT-ECONOMICS OUTLOOK (BONUS 2)
+# ------------------------------------------------------------
+
+st.divider()
+
+st.markdown(
+    '<div class="owl-section-kicker">07 / Forward planning & uncertainty</div>',
+    unsafe_allow_html=True
+)
+
+st.subheader("Night Demand Forecast & Margin Outlook")
+
+st.write(
+    "A 28-day historical out-of-sample projection using the selected "
+    "night-demand model, paired with an explicit contribution-margin "
+    "scenario and approximate uncertainty ranges."
+)
+
+BONUS2_DIR = Path("reports/bonus2")
+
+bonus2_files = {
+    "summary": BONUS2_DIR / "forecast_summary.json",
+    "daily": BONUS2_DIR / "forecast_daily.csv",
+    "backtest": BONUS2_DIR / "backtest_metrics.csv",
+}
+
+missing_bonus2 = [
+    path.name for path in bonus2_files.values()
+    if not path.exists()
+]
+
+if missing_bonus2:
+    st.warning(
+        "Bonus 2 outputs are not complete. Missing: "
+        + ", ".join(missing_bonus2)
+        + ". Run src/forecast_night_demand.py to generate them."
+    )
+else:
+    try:
+        import json
+
+        with bonus2_files["summary"].open("r", encoding="utf-8") as summary_file:
+            forecast_summary = json.load(summary_file)
+
+        forecast_daily = pd.read_csv(bonus2_files["daily"])
+        forecast_backtest = pd.read_csv(bonus2_files["backtest"])
+
+        required_daily_columns = {
+            "forecast_date",
+            "forecast_night_orders",
+            "orders_pi95_lower",
+            "orders_pi95_upper",
+            "forecast_total_cm",
+            "total_cm_pi95_lower",
+            "total_cm_pi95_upper",
+        }
+        missing_daily_columns = required_daily_columns.difference(
+            forecast_daily.columns
+        )
+        if missing_daily_columns:
+            raise ValueError(
+                "Forecast daily output is missing columns: "
+                + ", ".join(sorted(missing_daily_columns))
+            )
+
+        forecast_daily["forecast_date"] = pd.to_datetime(
+            forecast_daily["forecast_date"], errors="raise"
+        )
+        forecast_daily = forecast_daily.sort_values("forecast_date")
+
+        forecast_start = pd.Timestamp(
+            forecast_summary["forecast_start"]
+        ).strftime("%d %b %Y")
+        forecast_end = pd.Timestamp(
+            forecast_summary["forecast_end"]
+        ).strftime("%d %b %Y")
+        forecast_origin = pd.Timestamp(
+            forecast_summary["forecast_origin_date"]
+        ).strftime("%d %b %Y")
+
+        st.markdown(
+            f'<div class="owl-note"><b>Projection window</b> · '
+            f'{forecast_start} – {forecast_end} · '
+            f'Data cutoff: {forecast_origin}. '
+            f'This is a historical out-of-sample projection from the '
+            f'dataset cutoff, not a forecast issued on today’s date.</div>',
+            unsafe_allow_html=True,
+        )
+
+        forecast_kpi1, forecast_kpi2, forecast_kpi3, forecast_kpi4 = st.columns(4)
+        forecast_kpi1.metric(
+            "Projected Night Orders",
+            f"{forecast_summary['forecast_total_orders']:,.0f}",
+            help="Point projection across the 28-day historical forecast window.",
+        )
+        forecast_kpi2.metric(
+            "Projected Total CM",
+            f"₹{forecast_summary['forecast_total_cm']:,.0f}",
+            help="Forecast variable contribution less assumed fixed night-store overhead.",
+        )
+        forecast_kpi3.metric(
+            "Average Orders / Night",
+            f"{forecast_summary['forecast_total_orders'] / forecast_summary['forecast_days']:,.1f}",
+        )
+        forecast_kpi4.metric(
+            "Backtest WAPE",
+            f"{forecast_summary['backtest_wape']:.2%}",
+            help="Weighted absolute percentage error across the 28 rolling-origin backtest days.",
+        )
+
+        st.caption(
+            "The projected contribution margin remains negative under the "
+            "current operating assumptions. The interval is approximate and "
+            "does not represent a guarantee or a calibrated probability range."
+        )
+
+        st.markdown(
+            '<div class="owl-table-heading">Projected nightly demand with approximate 95% interval</div>',
+            unsafe_allow_html=True,
+        )
+
+        demand_chart = px.line(
+            forecast_daily,
+            x="forecast_date",
+            y="forecast_night_orders",
+            markers=True,
+            labels={
+                "forecast_date": "Projection date",
+                "forecast_night_orders": "Projected night orders",
+            },
+        )
+        demand_chart.add_scatter(
+            x=forecast_daily["forecast_date"],
+            y=forecast_daily["orders_pi95_upper"],
+            mode="lines",
+            line=dict(width=0),
+            showlegend=False,
+            hoverinfo="skip",
+            name="Upper interval",
+        )
+        demand_chart.add_scatter(
+            x=forecast_daily["forecast_date"],
+            y=forecast_daily["orders_pi95_lower"],
+            mode="lines",
+            line=dict(width=0),
+            fill="tonexty",
+            fillcolor="rgba(77,214,195,.13)",
+            name="Approx. 95% interval",
+            hovertemplate="Lower bound: %{y:,.1f}<extra></extra>",
+        )
+        demand_chart.update_traces(
+            selector=dict(name="forecast_night_orders"),
+            line=dict(width=3, color="#4dd6c3"),
+            marker=dict(size=6, color="#4dd6c3"),
+            name="Projected orders",
+        )
+        demand_chart.update_layout(
+            template="plotly_dark",
+            paper_bgcolor="rgba(0,0,0,0)",
+            plot_bgcolor="rgba(0,0,0,0)",
+            font=dict(family="DM Sans, sans-serif", color="#c5d3e1"),
+            margin=dict(l=18, r=18, t=30, b=25),
+            height=CHART_HEIGHT,
+            hovermode="x unified",
+            legend=dict(orientation="h", yanchor="bottom", y=1.02, x=0),
+            hoverlabel=dict(
+                bgcolor="#142235",
+                bordercolor="#4dd6c3",
+                font_color="#f2f7fc",
+            ),
+        )
+        demand_chart.update_xaxes(showgrid=False, automargin=True)
+        demand_chart.update_yaxes(
+            title="Night orders",
+            gridcolor="rgba(148,163,184,.13)",
+            automargin=True,
+        )
+        st.plotly_chart(
+            demand_chart,
+            use_container_width=True,
+            height=CHART_HEIGHT,
+            config=CHART_CONFIG,
+        )
+
+        cm_lower = forecast_summary["forecast_total_cm_pi95_lower"]
+        cm_upper = forecast_summary["forecast_total_cm_pi95_upper"]
+        cm_point = forecast_summary["forecast_total_cm"]
+        st.markdown(
+            '<div class="owl-table-heading">Contribution-margin scenario</div>',
+            unsafe_allow_html=True,
+        )
+        cm_col1, cm_col2, cm_col3 = st.columns(3)
+        cm_col1.metric("Point estimate", f"₹{cm_point:,.0f}")
+        cm_col2.metric("Approx. lower bound", f"₹{cm_lower:,.0f}")
+        cm_col3.metric("Approx. upper bound", f"₹{cm_upper:,.0f}")
+
+        backtest_display = forecast_backtest.copy()
+        st.markdown(
+            '<div class="owl-table-heading">Rolling-origin model backtest</div>',
+            unsafe_allow_html=True,
+        )
+        st.dataframe(
+            style_dark_table(backtest_display),
+            use_container_width=True,
+            hide_index=True,
+        )
+
+        st.markdown(
+            '<div class="owl-table-heading">Daily forecast detail</div>',
+            unsafe_allow_html=True,
+        )
+        forecast_display_columns = [
+            column for column in [
+                "forecast_date",
+                "weekday",
+                "forecast_night_orders",
+                "orders_pi95_lower",
+                "orders_pi95_upper",
+                "forecast_variable_cm",
+                "fixed_night_overhead_assumption",
+                "forecast_total_cm",
+                "total_cm_pi95_lower",
+                "total_cm_pi95_upper",
+            ] if column in forecast_daily.columns
+        ]
+        forecast_display = forecast_daily[forecast_display_columns].copy()
+        forecast_display = forecast_display.rename(
+            columns={
+                "forecast_date": "Date",
+                "weekday": "Weekday",
+                "forecast_night_orders": "Projected Orders",
+                "orders_pi95_lower": "Orders Interval Lower",
+                "orders_pi95_upper": "Orders Interval Upper",
+                "forecast_variable_cm": "Variable Contribution",
+                "fixed_night_overhead_assumption": "Assumed Fixed Overhead",
+                "forecast_total_cm": "Projected Total CM",
+                "total_cm_pi95_lower": "CM Interval Lower",
+                "total_cm_pi95_upper": "CM Interval Upper",
+            }
+        )
+        st.dataframe(
+            style_dark_table(forecast_display),
+            use_container_width=True,
+            hide_index=True,
+        )
+        st.download_button(
+            label="Download Forecast Detail CSV",
+            data=forecast_daily.to_csv(index=False).encode("utf-8"),
+            file_name="zippto_night_forecast_detail.csv",
+            mime="text/csv",
+        )
+
+        st.markdown(
+            """
+            <div class="owl-note">
+              <b>Model assumptions & limitations</b><br>
+              • The selected model is the recent 7-day mean; backtesting uses four expanding-window, 7-day rolling-origin folds.<br>
+              • The 28-day projection assumes the recent 28-day variable contribution per order persists and 16 night-enabled stores operate every forecast night.<br>
+              • Approximate intervals use 28 pooled, mean-centered daily forecast errors. Daily residuals are sampled independently, so serial correlation is not preserved and 28-day interval coverage is not formally calibrated.<br>
+              • The model does not explicitly account for promotions, weather, holidays, capacity constraints or structural changes. Treat the output as a planning scenario, not a promise of future performance.
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+
+    except Exception as bonus2_error:
+        st.error(f"Unable to display Bonus 2 forecast results: {bonus2_error}")
+
+
 # ORDER-LEVEL DRILL-DOWN
 # ------------------------------------------------------------
 
 st.divider()
 
 st.markdown(
-    '<div class="owl-section-kicker">07 / Operational detail</div>',
+    '<div class="owl-section-kicker">08 / Operational detail</div>',
     unsafe_allow_html=True
 )
 
