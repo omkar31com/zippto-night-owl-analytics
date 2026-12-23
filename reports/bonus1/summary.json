@@ -1,0 +1,19 @@
+{
+  "analysis": "Daytime Halo vs Cannibalization",
+  "launch_date": "2026-09-28",
+  "daytime_definition": "04:00\u201323:59 IST",
+  "night_definition": "00:00\u201303:59 IST",
+  "assigned_customers": 42000,
+  "night_adopters": 8968,
+  "night_non_adopters": 33032,
+  "primary_analysis": "Randomized intention-to-treat comparison of assignment groups.",
+  "secondary_analysis": "Descriptive comparison of night adopters and non-adopters; not causal because night adoption is self-selected.",
+  "daytime_cm_definition": "Net revenue minus rider cost and \u20b97 packaging per order. Night-store fixed overhead is excluded from daytime orders.",
+  "files_created": [
+    "daytime_itt_results.csv",
+    "daytime_baseline_balance.csv",
+    "night_adopter_descriptive.csv",
+    "daytime_share_by_adoption.csv",
+    "summary.json"
+  ]
+}

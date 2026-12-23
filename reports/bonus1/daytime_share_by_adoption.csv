@@ -1,0 +1,3 @@
+customers,mean_daytime_order_share,mean_daytime_orders,mean_night_orders,mean_total_orders,cohort
+33032,1.0,3.437303221118915,0.0,3.437303221118915,Night non-adopters
+8968,0.4460491210407873,3.4391168599464765,3.2719669937555755,6.711083853702052,Night adopters

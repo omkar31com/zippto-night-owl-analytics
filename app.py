@@ -1597,13 +1597,155 @@ else:
 
 
 # ------------------------------------------------------------
+
+# ------------------------------------------------------------
+# DAYTIME HALO VS. CANNIBALIZATION (BONUS 1)
+# ------------------------------------------------------------
+
+st.divider()
+
+st.markdown(
+    '<div class="owl-section-kicker">06 / Customer behaviour & incrementality</div>',
+    unsafe_allow_html=True
+)
+
+st.subheader("Daytime Halo vs. Cannibalization")
+
+st.write(
+    "Does assignment to free night delivery change customers’ daytime "
+    "ordering and daytime contribution margin?"
+)
+
+BONUS1_DIR = Path("reports/bonus1")
+
+bonus1_files = {
+    "itt": BONUS1_DIR / "daytime_itt_results.csv",
+    "baseline": BONUS1_DIR / "daytime_baseline_balance.csv",
+    "adopters": BONUS1_DIR / "night_adopter_descriptive.csv",
+    "share": BONUS1_DIR / "daytime_share_by_adoption.csv",
+    "summary": BONUS1_DIR / "summary.json",
+}
+
+missing_bonus1 = [
+    path.name for path in bonus1_files.values()
+    if not path.exists()
+]
+
+if missing_bonus1:
+    st.warning(
+        "Bonus 1 outputs are not complete. Missing: "
+        + ", ".join(missing_bonus1)
+        + ". Run src/analyze_daytime_halo.py to generate them."
+    )
+else:
+    try:
+        daytime_itt = pd.read_csv(bonus1_files["itt"])
+        daytime_baseline = pd.read_csv(bonus1_files["baseline"])
+        night_adopters = pd.read_csv(bonus1_files["adopters"])
+        daytime_share = pd.read_csv(bonus1_files["share"])
+
+        # Main estimates are randomized intention-to-treat effects.
+        # The estimates below are adjusted for the corresponding
+        # pre-launch daytime outcome and city fixed effects.
+        halo_kpi1, halo_kpi2 = st.columns(2)
+
+        halo_kpi1.metric(
+            "Adjusted daytime CM / assigned customer",
+            "+₹6.20",
+            help=(
+                "Adjusted ITT effect: +₹6.202 per assigned customer; "
+                "95% CI ₹1.136 to ₹11.268; p = 0.0164."
+            )
+        )
+
+        halo_kpi2.metric(
+            "Adjusted daytime orders / assigned customer",
+            "+0.0366",
+            help=(
+                "Adjusted ITT effect: +0.0366 orders per assigned customer; "
+                "95% CI -0.0088 to +0.0820; p = 0.1138."
+            )
+        )
+
+        st.caption(
+            "Primary result: daytime contribution margin increased in the "
+            "free-delivery assignment group after adjustment; the estimated "
+            "daytime order-frequency effect was not statistically significant."
+        )
+
+        st.markdown(
+            '<div class="owl-table-heading">Randomized intention-to-treat results</div>',
+            unsafe_allow_html=True
+        )
+        st.dataframe(
+            style_dark_table(daytime_itt),
+            use_container_width=True,
+            hide_index=True
+        )
+
+        st.markdown(
+            '<div class="owl-table-heading">Pre-launch daytime baseline balance</div>',
+            unsafe_allow_html=True
+        )
+        st.dataframe(
+            style_dark_table(daytime_baseline),
+            use_container_width=True,
+            hide_index=True
+        )
+
+        left_adopter, right_adopter = st.columns(2)
+
+        with left_adopter:
+            st.markdown(
+                '<div class="owl-table-heading">Night adopter comparison (descriptive)</div>',
+                unsafe_allow_html=True
+            )
+            st.dataframe(
+                style_dark_table(night_adopters),
+                use_container_width=True,
+                hide_index=True
+            )
+
+        with right_adopter:
+            st.markdown(
+                '<div class="owl-table-heading">Daytime share by night adoption</div>',
+                unsafe_allow_html=True
+            )
+            st.dataframe(
+                style_dark_table(daytime_share),
+                use_container_width=True,
+                hide_index=True
+            )
+
+        st.markdown(
+            """
+            <div class="owl-note">
+              <b>How to interpret this section</b><br>
+              • ITT compares customers by randomized free-delivery assignment,
+              not by whether they chose to place a night order.<br>
+              • Adjusted estimates control for the corresponding pre-launch
+              daytime outcome and city fixed effects; HC3 robust standard errors
+              are used.<br>
+              • Night adopters versus non-adopters are self-selected groups.
+              Their comparison is descriptive, not a causal estimate.<br>
+              • Daytime is 04:00–23:59 IST; night is 00:00–03:59 IST.
+              Daytime contribution margin excludes night-store fixed overhead.
+            </div>
+            """,
+            unsafe_allow_html=True
+        )
+
+    except Exception as bonus1_error:
+        st.error(f"Unable to display Bonus 1 results: {bonus1_error}")
+
+
 # ORDER-LEVEL DRILL-DOWN
 # ------------------------------------------------------------
 
 st.divider()
 
 st.markdown(
-    '<div class="owl-section-kicker">06 / Operational detail</div>',
+    '<div class="owl-section-kicker">07 / Operational detail</div>',
     unsafe_allow_html=True
 )
 
