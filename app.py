@@ -2013,8 +2013,9 @@ else:
     except Exception as bonus2_error:
         st.error(f"Unable to display Bonus 2 forecast results: {bonus2_error}")
 
+
 # ------------------------------------------------------------
-# BONUS 3 — ASK THE DATA
+# BONUS 3 - ASK THE DATA
 # ------------------------------------------------------------
 
 st.divider()
@@ -2060,10 +2061,17 @@ with st.expander("Ask a question about the cleaned data", expanded=False):
         "Use AI to generate SQL for custom questions",
         value=False,
         help=(
-            "Requires OPENAI_API_KEY. Built-in demo questions "
-            "work without an API key."
+            "When enabled, AI attempts to generate SQL first. "
+            "If the AI service is unavailable, supported questions "
+            "automatically use the offline fallback. "
+            "When disabled, the offline fallback is used directly."
         ),
         key="ask_data_use_ai"
+    )
+
+    st.caption(
+        "Offline mode supports common questions about orders, GMV, "
+        "cities, hours, day versus night, and experiment groups."
     )
 
     if st.button(
@@ -2084,16 +2092,6 @@ with st.expander("Ask a question about the cleaned data", expanded=False):
 
         if not question:
             st.warning("Please choose a demo question or enter your own.")
-
-        elif (
-            custom_question.strip()
-            and not use_ai
-            and custom_question.strip() not in demo_questions
-        ):
-            st.warning(
-                "For custom questions, enable AI SQL generation. "
-                "Otherwise, choose one of the built-in demo questions."
-            )
 
         else:
             try:
@@ -2125,7 +2123,7 @@ if "ask_data_last_answer" in st.session_state:
     st.markdown("#### Answer")
 
     st.caption(
-        f"Mode: {ask_data_answer['mode']} · "
+        f"Mode: {ask_data_answer['mode']} | "
         f"Rows returned: {ask_data_answer['row_count']:,}"
     )
 
@@ -2154,8 +2152,9 @@ if "ask_data_last_answer" in st.session_state:
 
 
 # ------------------------------------------------------------
-# END BONUS 3 — ASK THE DATA
+# END BONUS 3 - ASK THE DATA
 # ------------------------------------------------------------
+
 # ORDER-LEVEL DRILL-DOWN
 # ------------------------------------------------------------
 

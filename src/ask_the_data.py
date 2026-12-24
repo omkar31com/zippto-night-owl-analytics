@@ -298,19 +298,37 @@ def execute_read_only_sql(
 
 def generate_sql_with_ai(question: str) -> str:
     """
-    Ask the OpenAI Responses API to generate SQL.
+    Generate DuckDB SQL using the OpenAI Responses API.
 
-    Requires OPENAI_API_KEY in the environment.
-    Generated SQL is NOT trusted; it must still pass validate_sql().
+    Reads the API key from:
+    1. Local environment variables.
+    2. Streamlit Cloud Secrets.
+
+    Generated SQL is untrusted and must pass validate_sql().
     """
 
+    # 1. Read the key from the local environment first.
     api_key = os.getenv("OPENAI_API_KEY")
 
+    # 2. If unavailable, try Streamlit Cloud Secrets.
     if not api_key:
+        try:
+            import streamlit as st
+            api_key = st.secrets.get("OPENAI_API_KEY")
+        except Exception:
+            api_key = None
+
+    if not isinstance(api_key, str) or not api_key.strip():
         raise ValueError(
-            "OPENAI_API_KEY is not configured. "
-            "Use one of the built-in demo questions instead."
+            "AI SQL is not configured. "
+            "Use a built-in demo question or configure OPENAI_API_KEY "
+            "in your deployment secrets."
         )
+
+    api_key = api_key.strip()
+
+    if not question or not question.strip():
+        raise ValueError("Please enter a question.")
 
     schema_description = """
     Approved tables and columns:
@@ -334,8 +352,8 @@ def generate_sql_with_ai(question: str) -> str:
         hour, rider_cost_per_order
 
     Business definitions:
-        Night means hours 00:00–03:59 IST.
-        Day means hours 04:00–23:59 IST.
+        Night means hours 00:00-03:59 IST.
+        Day means hours 04:00-23:59 IST.
         Use is_night for night/day comparisons.
         Use is_post_launch = TRUE for post-launch analysis.
         delivered_orders contains delivered orders only.
@@ -363,7 +381,7 @@ def generate_sql_with_ai(question: str) -> str:
     payload = {
         "model": "gpt-4.1-mini",
         "instructions": instructions,
-        "input": question,
+        "input": question.strip(),
     }
 
     request = urllib.request.Request(
@@ -378,17 +396,28 @@ def generate_sql_with_ai(question: str) -> str:
 
     try:
         with urllib.request.urlopen(request, timeout=45) as response:
-            response_data = json.loads(response.read().decode("utf-8"))
+            response_data = json.loads(
+                response.read().decode("utf-8")
+            )
 
     except urllib.error.HTTPError as error:
-        details = error.read().decode("utf-8", errors="replace")
+        if error.code == 401:
+            message = "The API key was rejected. Check your deployment secrets."
+        elif error.code == 429:
+            message = "The AI service rate limit or usage limit was reached."
+        else:
+            message = f"The AI service returned HTTP {error.code}."
+
+        raise ValueError(message) from error
+
+    except urllib.error.URLError as error:
         raise ValueError(
-            f"AI SQL request failed (HTTP {error.code}): {details[:500]}"
+            "Could not connect to the AI service. Check the connection."
         ) from error
 
     except Exception as error:
         raise ValueError(
-            f"Could not contact the AI SQL service: {error}"
+            "The AI SQL request could not be completed."
         ) from error
 
     output_parts = []
@@ -405,6 +434,122 @@ def generate_sql_with_ai(question: str) -> str:
 
     # Never execute generated SQL without validation.
     return validate_sql(generated_sql)
+
+
+def generate_sql_without_ai(question: str) -> str:
+    """
+    Generate safe SQL for a limited set of common business questions.
+
+    This deterministic fallback does not call an external AI service.
+    Unsupported questions receive a clear error.
+    """
+
+    q = question.casefold().strip()
+    limit = MAX_RESULT_ROWS
+
+    # Orders and GMV by city.
+    if "city" in q and ("gmv" in q or "revenue" in q):
+        return f"""
+            SELECT
+                city,
+                COUNT(*) AS delivered_orders,
+                ROUND(SUM(gmv), 2) AS total_gmv
+            FROM delivered_orders
+            WHERE is_post_launch = TRUE
+            GROUP BY city
+            ORDER BY total_gmv DESC
+            LIMIT {limit}
+        """
+
+    if "city" in q and ("order" in q or "highest" in q or "most" in q):
+        return f"""
+            SELECT
+                city,
+                COUNT(*) AS delivered_orders
+            FROM delivered_orders
+            WHERE is_post_launch = TRUE
+            GROUP BY city
+            ORDER BY delivered_orders DESC
+            LIMIT {limit}
+        """
+
+    # Average GMV by city.
+    if "city" in q and ("average" in q or "avg" in q):
+        return f"""
+            SELECT
+                city,
+                ROUND(AVG(gmv), 2) AS average_gmv
+            FROM delivered_orders
+            WHERE is_post_launch = TRUE
+            GROUP BY city
+            ORDER BY average_gmv DESC
+            LIMIT {limit}
+        """
+
+    # Orders by hour.
+    if "hour" in q:
+        return f"""
+            SELECT
+                hour,
+                COUNT(*) AS delivered_orders,
+                ROUND(AVG(gmv), 2) AS average_gmv
+            FROM delivered_orders
+            WHERE is_post_launch = TRUE
+            GROUP BY hour
+            ORDER BY hour
+            LIMIT {limit}
+        """
+
+    # Day versus night comparison.
+    if "day" in q and "night" in q:
+        return f"""
+            SELECT
+                CASE
+                    WHEN is_night = TRUE THEN 'Night'
+                    ELSE 'Day'
+                END AS period,
+                COUNT(*) AS delivered_orders,
+                ROUND(AVG(gmv), 2) AS average_gmv,
+                ROUND(SUM(gmv), 2) AS total_gmv
+            FROM delivered_orders
+            WHERE is_post_launch = TRUE
+            GROUP BY period
+            ORDER BY period
+            LIMIT {limit}
+        """
+
+    # Night order count.
+    if "night" in q and ("how many" in q or "count" in q or "orders" in q):
+        return f"""
+            SELECT
+                COUNT(*) AS night_delivered_orders
+            FROM delivered_orders
+            WHERE is_post_launch = TRUE
+              AND is_night = TRUE
+            LIMIT {limit}
+        """
+
+    # Experiment group comparison.
+    if "experiment" in q or "free_delivery" in q or "control" in q:
+        return f"""
+            SELECT
+                a.experiment_group,
+                COUNT(d.order_id) AS delivered_orders,
+                ROUND(SUM(d.gmv), 2) AS total_gmv
+            FROM assignments AS a
+            LEFT JOIN delivered_orders AS d
+                ON a.customer_id = d.customer_id
+               AND d.is_post_launch = TRUE
+            GROUP BY a.experiment_group
+            ORDER BY delivered_orders DESC
+            LIMIT {limit}
+        """
+
+    raise ValueError(
+        "This question is not supported by the offline fallback yet. "
+        "Try asking about orders, GMV, cities, hours, day versus night, "
+        "or experiment groups."
+    )
 
 
 # ---------------------------------------------------------------------
@@ -434,8 +579,9 @@ def answer_question(
     """
     Convert a question into SQL and execute it safely.
 
-    Built-in demo questions work without an API key.
-    Other questions can use AI when an API key is configured.
+    Built-in demos always work without an API key.
+    Custom questions use AI when enabled and available.
+    Otherwise, they use the offline rule-based fallback.
     """
 
     if not isinstance(question, str) or not question.strip():
@@ -448,13 +594,30 @@ def answer_question(
         mode = "Built-in demo"
 
     elif use_ai:
-        sql = generate_sql_with_ai(question)
-        mode = "AI-generated SQL"
+        try:
+            sql = generate_sql_with_ai(question)
+            mode = "AI-generated SQL"
+
+        except ValueError as error:
+            error_message = str(error)
+
+            service_unavailable = (
+                "OPENAI_API_KEY" in error_message
+                or "API key was rejected" in error_message
+                or "rate limit or usage limit" in error_message
+                or "AI service returned HTTP" in error_message
+                or "connect to the AI service" in error_message
+            )
+
+            if not service_unavailable:
+                raise
+
+            sql = generate_sql_without_ai(question)
+            mode = "Offline fallback"
 
     else:
-        raise ValueError(
-            "Please select a built-in demo question or enable AI SQL."
-        )
+        sql = generate_sql_without_ai(question)
+        mode = "Offline fallback"
 
     validated_sql = validate_sql(sql)
 

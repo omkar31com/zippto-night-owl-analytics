@@ -1,6 +1,8 @@
+
 """Automated tests for the Zippto Ask the Data feature."""
 
 import unittest
+from unittest.mock import patch
 
 import pandas as pd
 
@@ -153,6 +155,66 @@ class TestQueryExecution(unittest.TestCase):
                 "SELECT * FROM delivered_orders",
                 self.datasets,
                 max_rows=501,
+            )
+
+    def test_custom_question_uses_offline_fallback(self):
+        question = (
+            "Which city has the highest number of delivered orders "
+            "after launch, and what is its total GMV?"
+        )
+
+        answer = answer_question(
+            question,
+            self.datasets,
+            use_ai=False,
+        )
+
+        self.assertEqual(answer["mode"], "Offline fallback")
+        self.assertEqual(answer["row_count"], 2)
+
+        pune = answer["result"].loc[
+            answer["result"]["city"] == "Pune"
+        ]
+
+        self.assertEqual(
+            int(pune.iloc[0]["delivered_orders"]),
+            2,
+        )
+        self.assertAlmostEqual(
+            float(pune.iloc[0]["total_gmv"]),
+            900.0,
+        )
+
+    def test_ai_usage_limit_triggers_offline_fallback(self):
+        question = (
+            "Which city has the highest number of delivered orders "
+            "after launch, and what is its total GMV?"
+        )
+
+        with patch(
+            "src.ask_the_data.generate_sql_with_ai",
+            side_effect=ValueError(
+                "The AI service rate limit or usage limit was reached."
+            ),
+        ):
+            answer = answer_question(
+                question,
+                self.datasets,
+                use_ai=True,
+            )
+
+        self.assertEqual(answer["mode"], "Offline fallback")
+        self.assertEqual(answer["row_count"], 2)
+
+    def test_unsupported_offline_question_returns_clear_error(self):
+        with self.assertRaisesRegex(
+            ValueError,
+            "not supported by the offline fallback",
+        ):
+            answer_question(
+                "Explain the relationship between weather and demand",
+                self.datasets,
+                use_ai=False,
             )
 
 
