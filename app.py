@@ -5,6 +5,7 @@ import numpy as np
 import pandas as pd
 import plotly.express as px
 import streamlit as st
+from src.ask_the_data import answer_question, get_demo_questions
 
 
 # ------------------------------------------------------------
@@ -490,6 +491,10 @@ orders["created_at_ist"] = pd.to_datetime(
 orders["order_date"] = pd.to_datetime(
     orders["order_date"]
 ).dt.normalize()
+
+# Preserve all cleaned delivered orders for Bonus 3.
+# The main dashboard continues using post-launch orders.
+full_orders = orders.copy()
 
 orders = orders.loc[
     orders["is_post_launch"] == True
@@ -2008,7 +2013,149 @@ else:
     except Exception as bonus2_error:
         st.error(f"Unable to display Bonus 2 forecast results: {bonus2_error}")
 
+# ------------------------------------------------------------
+# BONUS 3 — ASK THE DATA
+# ------------------------------------------------------------
 
+st.divider()
+
+st.markdown(
+    '<div class="owl-section-kicker">BONUS 3 / Interactive data assistant</div>',
+    unsafe_allow_html=True
+)
+
+st.subheader("Ask the Data")
+
+st.caption(
+    "Ask business questions about the cleaned Zippto dataset. "
+    "Queries run in a read-only DuckDB environment with approved tables "
+    "and a maximum result size of 500 rows."
+)
+
+ask_data_datasets = {
+    "delivered_orders": full_orders,
+    "customers": customers,
+    "stores": stores,
+    "assignments": assignments,
+    "rider_costs": rider_costs,
+}
+
+with st.expander("Ask a question about the cleaned data", expanded=False):
+
+    demo_questions = get_demo_questions()
+
+    selected_demo = st.selectbox(
+        "Choose a ready-made question",
+        options=["Choose a demo question..."] + demo_questions,
+        key="ask_data_demo_question"
+    )
+
+    custom_question = st.text_input(
+        "Or enter your own question",
+        placeholder="Example: Compare night order volume across cities",
+        key="ask_data_custom_question"
+    )
+
+    use_ai = st.checkbox(
+        "Use AI to generate SQL for custom questions",
+        value=False,
+        help=(
+            "Requires OPENAI_API_KEY. Built-in demo questions "
+            "work without an API key."
+        ),
+        key="ask_data_use_ai"
+    )
+
+    if st.button(
+        "Run question",
+        type="primary",
+        key="ask_data_run_button"
+    ):
+
+        question = (
+            custom_question.strip()
+            if custom_question.strip()
+            else (
+                selected_demo
+                if selected_demo != "Choose a demo question..."
+                else ""
+            )
+        )
+
+        if not question:
+            st.warning("Please choose a demo question or enter your own.")
+
+        elif (
+            custom_question.strip()
+            and not use_ai
+            and custom_question.strip() not in demo_questions
+        ):
+            st.warning(
+                "For custom questions, enable AI SQL generation. "
+                "Otherwise, choose one of the built-in demo questions."
+            )
+
+        else:
+            try:
+                with st.spinner("Running your question..."):
+
+                    ask_data_answer = answer_question(
+                        question,
+                        ask_data_datasets,
+                        use_ai=use_ai
+                    )
+
+                    st.session_state["ask_data_last_answer"] = (
+                        ask_data_answer
+                    )
+
+            except Exception as ask_data_error:
+                st.error(
+                    f"Unable to answer this question: {ask_data_error}"
+                )
+
+
+# Display the latest answer outside the expander so it remains
+# visible after Streamlit reruns the application.
+
+if "ask_data_last_answer" in st.session_state:
+
+    ask_data_answer = st.session_state["ask_data_last_answer"]
+
+    st.markdown("#### Answer")
+
+    st.caption(
+        f"Mode: {ask_data_answer['mode']} · "
+        f"Rows returned: {ask_data_answer['row_count']:,}"
+    )
+
+    st.dataframe(
+        ask_data_answer["result"],
+        use_container_width=True,
+        hide_index=True
+    )
+
+    st.markdown("#### Generated SQL")
+
+    st.code(
+        ask_data_answer["sql"],
+        language="sql"
+    )
+
+    csv_data = ask_data_answer["result"].to_csv(index=False).encode("utf-8")
+
+    st.download_button(
+        "Download answer as CSV",
+        data=csv_data,
+        file_name="zippto_ask_the_data_result.csv",
+        mime="text/csv",
+        key="ask_data_download_csv"
+    )
+
+
+# ------------------------------------------------------------
+# END BONUS 3 — ASK THE DATA
+# ------------------------------------------------------------
 # ORDER-LEVEL DRILL-DOWN
 # ------------------------------------------------------------
 

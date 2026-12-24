@@ -7,3 +7,4 @@ plotly
 streamlit
 reportlab
 pypdf
+sqlglot>=30.41.0,<31
